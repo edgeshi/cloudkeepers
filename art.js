@@ -1,0 +1,28 @@
+const paths=['M3 11L12 3L21 11V21H15V14H9V21H3Z','M9 3H15M10 3V10L3.5 19Q3 21 5 21H19Q21 21 20 19L14 10V3M7 14Q10 12 13 14T17 14M11 17H11.2M15 18H15.2M5 6H5.2M19 8H19.2','M1 20L10 4L15 13L18 8L23 20ZM7 10L10 12L13 10','M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21','M3 4H16V18H3ZM7 21H20V8M6 14L9 10L11 12L13 10','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M9 9A3 3 0 1 1 13 12Q12 12 12 14M12 17H12.1']
+const icon=i=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+const logo='<svg width="37" height="37" viewBox="0 0 40 40"><circle cx="27" cy="12" r="9" fill="#ffbe46"/><path fill="#3b95f5" d="M10 33A9 9 0 0 1 9 15A11 11 0 0 1 30 18A8 8 0 0 1 30 33Z"/><path d="M8 30L17 17L22 25L26 21L32 30" fill="white"/></svg>'
+let uid=0
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),poly=(d,c)=>'<path d="M'+d+'Z" fill="'+c+'"/>'
+function cloud(k,x,y,s=1){
+let id='cl'+uid++,p=k%3,storm=k==6
+let puff=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><path fill="url(#'+id+')" d="M-128 24Q-154 9 -131 -9Q-115 -20 -97 -16Q-94 -57 -57 -51C-36 -110 42 -100 55 -49Q96 -54 101 -14Q139 -21 143 10Q143 33 94 32H-100Z"/><path fill="#fff" opacity=".56" d="M-103 -7Q-97 -48 -60 -42Q-29 -106 34 -66Q-20 -124 -58 -51Q-96 -56 -103 -7"/></g>'
+return `<g transform="translate(${x} ${y}) scale(${s})"><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="white"/><stop offset=".52" stop-color="${storm?'#abc3da':'#f6fcff'}"/><stop offset="1" stop-color="${storm?'#536888':'#b4d6f1'}"/></linearGradient>${storm?puff(5,-55,.95)+puff(0,7,1.12)+rep(9,i=>'<path d="M'+(i*22-80)+' 50l-14 30" stroke="#538abc" stroke-width="4"/>'):k<3?'<g opacity="'+[.95,.8,.55][k]+'" transform="scale(1.6 .34)">'+puff(-42,0,1)+puff(48,15,1.12)+'</g>':k==3?puff(0,0,1):rep(k==4?7:16,i=>puff(i%4*84-118,Math.floor(i/4)*26-38+(i%3)*6,k==4?.42:.24))}</g>`
+}
+function pine(x,y,h,c,d){return `<g transform="translate(${x} ${y}) scale(${h/100})"><path fill="${c}" d="M0 -100L-20 -53L-12 -56L-29 -25L-16 -30L-34 -4L-4 -8V1H4V-8L34 -4L16 -30L29 -25L12 -56L20 -53Z"/><path fill="${d}" opacity=".8" d="M0 -100L-20 -53L-12 -56L-29 -25L-16 -30L-34 -4L0 -10Z"/></g>`}
+function landscape(k=-1,light=1,dx=0,zoom=1,cy=210){
+let seed=43,r=()=>((seed=seed*16807%2147483647)/2147483647),id='s'+uid++
+let grad=(n,a,b)=>`<linearGradient id="${id+n}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`
+let peaks=rep(12,i=>{let x=i*123-60,y=395-r()*90-Math.abs(600-x)*.19,w=155+r()*90;return `<g transform="translate(${x} ${y}) scale(${w/210} ${(555-y)/230})">${poly('-210 230 -86 83 -65 75 0 0 49 54 65 59 210 230','#799fc6')+poly('0 0 49 54 65 59 210 230 -22 230 23 147 -6 105 12 89','#507ba8')+poly('-101 102 -86 83 -65 75 0 0 49 54 65 59 108 110 63 86 45 90 22 62 14 98 -7 55 -53 126 -41 78','#f4fcff')+poly('0 0 49 54 65 59 108 110 63 86 45 90 22 62 14 98','#c7e4f5')}</g>`})
+let hills=rep(3,j=>{let a=['#6199b0','#408696','#206878'][j],b=['#93c2be','#68b2a8','#47a598'][j],f=x=>525+j*22-Math.abs(x-620)*(.33-j*.006)+24*Math.sin(x/99+j*3)
+return poly('0 590 '+rep(70,i=>i*18+' '+f(i*18)+' ')+'1242 590',a)+rep(110,i=>pine(i*11,f(i*11)+8,r()*34+8,a,b))})
+let side=i=>`<g transform="${i?'translate(1200) scale(-1 1)':''}">${poly('0 480 Q250 580 488 612L271 639L567 820H0','#65ae77')+poly('0 527 Q226 625 504 614L294 650L590 823H0','#226b6d')+rep(27,j=>pine(395-j*15,614-j*1.9+r()*14,(j+3)*(4+r()*6),'#165269','#298279'))+rep(10,j=>pine(j*29,710+r()*99,118+r()*199,'#123d59','#18596a'))}</g>`
+return `<svg class="back" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">${grad('sky','#66c4fb','#fdfbdf')+grad('lake','#95e8ea','#168ec1')}<rect width="1200" height="800" fill="url(#${id}sky)"/><circle cx="906" cy="215" r="60" fill="#fff4af" stroke="#fffbd3" stroke-opacity=".32" stroke-width="20"/>${k<0?cloud(3,85,191,1.14)+cloud(3,1110,225,1.26)+cloud(3,310,273,.48)+cloud(3,823,299,.32)+rep(4,i=>'<path d="M'+(702+i*29)+' '+(253-Math.sin(i)*14)+'q7 -2 11 5q4 -9 14 -9" stroke="#366589" stroke-width="3" fill="none"/>'):''}<g transform="translate(600 400) scale(${zoom}) translate(-600 -400)">${peaks+hills}<path fill="url(#${id}lake)" d="M0 566H1200V810H0Z"/>${rep(65,i=>'<ellipse cx="'+r()*1200+'" cy="'+(568+r()*230)+'" rx="'+(8+r()*70)+'" ry="'+(r()*3)+'" fill="#fff" opacity=".42"/>')+side(0)+side(1)}</g>${k>=0?cloud(k,600+dx,cy,k==6?1.2:1.65):''}<rect width="1200" height="800" fill="${['#ffbc79','transparent','#fa8141','#58698c'][light]}" opacity=".32"/></svg>`
+}
+function scene(k,l=1,x=0,z=1,y=220){return '<div class="scene">'+landscape(k,l,x,z,y)+'</div>'}
+function terrain(level=0,ed={},edit=false){
+let a='',seed=23,r=()=>((seed=seed*16807%2147483647)/2147483647)
+for(let i=0;i<10;i++)for(let j=0;j<10;j++){
+let x=400+(j-i)*38,y=170+(j+i)*19,id=i*10+j,h=ed[id]??Math.max(0,Math.round(6-i*.81-j*.41+Math.sin(j*1.4+level)*1.65+r()*1.3+level*.5)),water=!h&&Math.abs(j-6+Math.sin(i)*1.6)<1.8,t=h*19,c=water?'#60c1ee':h>5?'#f7fcff':h>3?'#a6b9b0':['#acd579','#b9df85','#9ccc76'][id%3]
+a+=`<g transform="translate(${x} ${y-t})" ${edit?'style="cursor:pointer" onclick="block('+id+','+h+')"':''}>${poly('-38 0 0 19 0 '+(t+54)+' -38 '+(t+35),'#bda479')+poly('38 0 0 19 0 '+(t+54)+' 38 '+(t+35),'#90785e')+poly('-38 0 0 19 38 0 38 9 0 28 -38 9',water?'#489bc4':'#699960')+poly('-39 0 0 -20 39 0 0 20',c)+(water?'<path d="M-14 3h17m-2 -7h10" stroke="#fff" stroke-width="2"/>':h<4&&r()>.43?pine(0,6,38+r()*37,'#227460','#569e55'):'')}</g>`
+}
+return '<svg viewBox="0 0 800 625">'+a+'</svg>'}
